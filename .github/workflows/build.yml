@@ -20,8 +20,8 @@ jobs:
 
       - name: Generate Reference Assembly
         run: |
-          mkdir -p ref
-          cat << 'EOF' > ref/BunnyLoader.csproj
+          mkdir -p /tmp/ref ref
+          cat << 'EOF' > /tmp/ref/BunnyLoader.csproj
           <Project Sdk="Microsoft.NET.Sdk">
             <PropertyGroup>
               <TargetFramework>net10.0</TargetFramework>
@@ -30,7 +30,7 @@ jobs:
           </Project>
           EOF
 
-          cat << 'EOF' > ref/Stubs.cs
+          cat << 'EOF' > /tmp/ref/Stubs.cs
           namespace Microsoft.Xna.Framework
           {
               public struct Vector2
@@ -147,7 +147,8 @@ jobs:
           }
           EOF
 
-          dotnet build ref/BunnyLoader.csproj -c Release -o ref
+          dotnet build /tmp/ref/BunnyLoader.csproj -c Release -o /tmp/ref
+          cp /tmp/ref/BunnyLoader.dll ref/BunnyLoader.dll
 
       - name: Build Mod DLL
         run: dotnet build helio-optimizer.csproj -c Release
