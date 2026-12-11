@@ -20,7 +20,7 @@ jobs:
 
       - name: Generate Reference Assembly
         run: |
-          mkdir -p /tmp/ref ref
+          mkdir -p /tmp/ref
           cat << 'EOF' > /tmp/ref/BunnyLoader.csproj
           <Project Sdk="Microsoft.NET.Sdk">
             <PropertyGroup>
@@ -148,10 +148,24 @@ jobs:
           EOF
 
           dotnet build /tmp/ref/BunnyLoader.csproj -c Release -o /tmp/ref
-          cp /tmp/ref/BunnyLoader.dll ref/BunnyLoader.dll
 
       - name: Build Mod DLL
-        run: dotnet build helio-optimizer.csproj -c Release
+        run: |
+          cat << 'EOF' > helio-optimizer.csproj
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <TargetFramework>net10.0</TargetFramework>
+              <AssemblyName>helio-optimizer</AssemblyName>
+              <LangVersion>latest</LangVersion>
+            </PropertyGroup>
+            <ItemGroup>
+              <Reference Include="BunnyLoader">
+                <HintPath>/tmp/ref/BunnyLoader.dll</HintPath>
+              </Reference>
+            </ItemGroup>
+          </Project>
+          EOF
+          dotnet build helio-optimizer.csproj -c Release
 
       - name: Package into .bl
         run: |
