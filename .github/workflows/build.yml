@@ -176,7 +176,11 @@ jobs:
           mkdir -p package
           cp bin/Release/net10.0/helio-optimizer.dll package/
           cp manifest.json package/
-          cp description.md package/
+          if [ -f description.md ]; then
+            cp description.md package/
+          else
+            printf "# Helio Optimizer\nMod optimasi performa, HUD damage, dan Adaptive FPS untuk MediaTek Helio.\n\nDeveloper: riss\n" > package/description.md
+          fi
           cd package && zip -r ../helio-optimizer.bl .
 
       - name: Upload helio-optimizer.bl
