@@ -6,6 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="ref\BunnyLoader.dll" />
+    <Reference Include="BunnyLoader">
+      <HintPath>ref/BunnyLoader.dll</HintPath>
+    </Reference>
   </ItemGroup>
 </Project>
