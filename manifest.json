@@ -1,0 +1,8 @@
+{
+  "name": "helio-optimizer",
+  "displayName": "Helio Optimizer",
+  "author": "riss",
+  "version": "1.0.0",
+  "description": "Adaptive FPS & Engine Optimizer untuk chipset MediaTek Helio",
+  "dependencies": []
+}
