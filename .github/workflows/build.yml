@@ -1,0 +1,167 @@
+name: Build Helio Optimizer
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Generate Reference Assembly
+        run: |
+          mkdir -p ref
+          cat << 'EOF' > ref/BunnyLoader.csproj
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <TargetFramework>net10.0</TargetFramework>
+              <AssemblyName>BunnyLoader</AssemblyName>
+            </PropertyGroup>
+          </Project>
+          EOF
+
+          cat << 'EOF' > ref/Stubs.cs
+          namespace Microsoft.Xna.Framework
+          {
+              public struct Vector2
+              {
+                  public float X;
+                  public float Y;
+                  public Vector2(float x, float y) { X = x; Y = y; }
+              }
+
+              public struct Color
+              {
+                  public static Color Red => default;
+                  public static Color Yellow => default;
+                  public static Color LimeGreen => default;
+                  public static Color DeepSkyBlue => default;
+                  public static Color White => default;
+                  public static Color MediumOrchid => default;
+              }
+
+              public class Game
+              {
+                  public bool IsFixedTimeStep { get; set; }
+              }
+          }
+
+          namespace Microsoft.Xna.Framework.Graphics
+          {
+              public class SpriteBatch { }
+          }
+
+          namespace Terraria
+          {
+              using Microsoft.Xna.Framework;
+              using Microsoft.Xna.Framework.Graphics;
+
+              public class Dust { public bool active; }
+              public class Projectile { public bool active; }
+              public class Gore { public bool active; public int timeLeft; }
+              public class CombatText { public bool active; }
+              public class Player { }
+              public class Item { }
+
+              public class NPC
+              {
+                  public bool active;
+                  public bool boss;
+                  public struct HitInfo { }
+              }
+
+              public class Liquid
+              {
+                  public static int skipCount;
+              }
+
+              public static class Utils
+              {
+                  public static Vector2 DrawBorderString(SpriteBatch sb, string text, Vector2 pos, Color color, float scale = 1f, float anchorx = 0f, float anchory = 0f, int maxCharactersDisplayed = -1) => default;
+              }
+
+              public class Main : Game
+              {
+                  public static bool dedServ;
+                  public static bool gameMenu;
+                  public static bool gamePaused;
+                  public static int screenWidth;
+                  public const int maxDust = 6000;
+                  public const int maxProjectiles = 1001;
+                  public const int maxNPCs = 201;
+                  public const int maxGore = 600;
+                  public const int maxCombatText = 100;
+                  public static Dust[] dust;
+                  public static Projectile[] projectile;
+                  public static NPC[] npc;
+                  public static Gore[] gore;
+                  public static CombatText[] combatText;
+                  public static Main instance;
+                  public static int WaveQuality;
+                  public static bool UseHeatDistortion;
+                  public static float windSpeedTarget;
+                  public static float windSpeedCurrent;
+                  public static int maxRain;
+                  public static Color DiscoColor => default;
+              }
+          }
+
+          namespace Terraria.Graphics.Light
+          {
+              public enum LightMode { Color, White, Retro, Trippy }
+              public static class Lighting
+              {
+                  public static LightMode Mode { get; set; }
+              }
+          }
+
+          namespace Terraria.ModLoader
+          {
+              using Microsoft.Xna.Framework.Graphics;
+              using Terraria;
+
+              public abstract class Mod { }
+
+              public abstract class ModSystem
+              {
+                  public virtual void PreUpdateDusts() { }
+                  public virtual void PostUpdateEverything() { }
+                  public virtual void PostDrawInterface(SpriteBatch spriteBatch) { }
+              }
+
+              public abstract class GlobalNPC
+              {
+                  public virtual void OnHitByItem(NPC npc, Player player, Item item, NPC.HitInfo hit, int damageDone) { }
+                  public virtual void OnHitByProjectile(NPC npc, Projectile projectile, NPC.HitInfo hit, int damageDone) { }
+              }
+          }
+          EOF
+
+          dotnet build ref/BunnyLoader.csproj -c Release -o ref
+
+      - name: Build Mod DLL
+        run: dotnet build helio-optimizer.csproj -c Release
+
+      - name: Package into .bl
+        run: |
+          mkdir -p package
+          cp bin/Release/net10.0/helio-optimizer.dll package/
+          cp manifest.json package/
+          cp description.md package/
+          cd package && zip -r ../helio-optimizer.bl .
+
+      - name: Upload helio-optimizer.bl
+        uses: actions/upload-artifact@v4
+        with:
+          name: helio-optimizer
+          path: helio-optimizer.bl
